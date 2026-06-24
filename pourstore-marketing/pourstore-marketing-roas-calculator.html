@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>POUR스토어_마케팅예산.xlsx</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+  :root{
+    --xl:#217346; --xl-dk:#1a5c38; --xl-li:#E6F2EC;
+    --grid:#D4D4D4; --grid2:#BFBFBF;
+    --hdr:#F3F2F1; --rowhdr:#F7F7F7; --calc:#FAFAF9;
+    --sel:#217346; --selfill:rgba(33,115,70,.10);
+    --neg:#C00000; --posbar:rgba(33,115,70,.30); --negbar:rgba(192,0,0,.22);
+    --ink:#262626; --muted:#6B6B6B;
+    --canvas:#E1E1E1;
+    --sans:'Segoe UI','Pretendard Variable',Pretendard,system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%;height:100%}
+  body{font-family:var(--sans);background:var(--canvas);color:var(--ink);font-size:13px;line-height:1.35;font-feature-settings:"tnum";height:100%;overflow:hidden}
+  .tnum{font-variant-numeric:tabular-nums}
+
+  /* workbook frame */
+  .wb{max-width:1720px;width:100%;margin:0 auto;background:#fff;height:100vh;height:100dvh;box-shadow:0 0 0 1px var(--grid2);display:flex;flex-direction:column;overflow:hidden}
+  .head-fixed{flex:none}
+  .sheets{flex:1;min-height:0;position:relative;background:#fff}
+  .sheets>div{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+  .sheets>div.hidden{display:none}
+  .wb>.titlebar,.wb>.toolbar,.wb>.mbanner,.wb>.scrollhint,.wb>.tabs,.wb>.statusbar{flex:none}
+
+  /* title bar (green ribbon) */
+  .titlebar{background:var(--xl);color:#fff;display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap}
+  .titlebar .fn{font-weight:700;font-size:14px;letter-spacing:-.2px;display:flex;align-items:center;gap:7px}
+  .titlebar .fn .ico{width:20px;height:20px;background:#fff;color:var(--xl);border-radius:3px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+  .kpis{margin-left:auto;display:flex;gap:8px}
+  .kpi{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:4px 10px;display:flex;flex-direction:column;line-height:1.2}
+  .kpi .k{font-size:9.5px;color:#cfe6da;font-weight:600}
+  .kpi .v{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+  .kpi .v.bad{color:#ffd3cd}
+
+  /* formula / toolbar */
+  .toolbar{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--hdr);border-bottom:1px solid var(--grid);flex-wrap:wrap}
+  .namebox{font-weight:700;color:var(--xl-dk);font-size:12px;background:#fff;border:1px solid var(--grid);border-radius:3px;padding:5px 9px;white-space:nowrap}
+  .fxsel{appearance:none;-webkit-appearance:none;border:1px solid var(--grid);background:#fff;border-radius:3px;padding:6px 26px 6px 9px;font-family:var(--sans);font-size:12.5px;font-weight:600;color:var(--ink);cursor:pointer;min-width:180px;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23217346' stroke-width='3' stroke-linecap='round'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 8px center}
+  .tbnote{font-size:11px;color:var(--muted);font-weight:500}
+  .scrollhint{font-size:11px;color:var(--muted);padding:5px 12px;background:#fff;border-bottom:1px solid var(--grid)}
+  .cfbar{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid var(--grid)}
+  .cfbtn{border:1px solid var(--grid);background:#fff;color:#4E5968;border-radius:14px;padding:5px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+  .cfbtn:hover{border-color:var(--xl);color:var(--xl-dk)}
+  .cfbtn.on{background:var(--xl);color:#fff;border-color:var(--xl)}
+  .cfbtn.dim{opacity:.45}
+  @media(min-width:760px){.scrollhint{display:none}}
+
+  /* sheet rows toolbar */
+  .rowtools{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap;background:#fff;border-bottom:1px solid var(--grid)}
+  .rtbtn{border:1px solid var(--grid);background:#fff;color:var(--xl-dk);border-radius:3px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+  .rtbtn:hover{background:var(--xl-li);border-color:var(--xl)}
+  .rtbtn.ghost{color:var(--muted)}
+
+  /* grid */
+  .gridwrap{flex:1;min-height:0;overflow:auto;border-bottom:1px solid var(--grid)}
+  table.grid{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content;min-width:100%}
+  table.grid th,table.grid td{border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);padding:0;white-space:nowrap;background:#fff}
+  table.grid thead th{position:sticky;top:0;z-index:3;background:var(--hdr);color:#333;font-weight:700;text-align:center;height:26px;padding:0 6px}
+  table.grid thead tr.grp th{top:0;height:24px;font-size:11px;color:#fff;letter-spacing:.3px}
+  table.grid thead tr.cols th{top:24px;z-index:3}
+  .grp .g-ad{background:#2E7D55} .grp .g-pr{background:#3C6E8F} .grp .g-rs{background:#7A5230} .grp .g-bk{background:var(--hdr)} .grp .g-mz{background:#5A5A5A}
+  /* frozen cols */
+  .frz0{position:sticky;left:0;z-index:4;width:34px;min-width:34px;max-width:34px}
+  .frz1{position:sticky;left:34px;z-index:4;width:130px;min-width:130px;max-width:130px;border-right:2px solid var(--grid2)!important}
+  thead .frz0,thead .frz1{z-index:6}
+  table.grid tbody td.frz0,table.grid tbody td.frz1{background:var(--rowhdr)}
+  /* cells */
+  td.cell{height:30px}
+  td.cell .v{display:block;height:30px;line-height:30px;padding:0 8px;text-align:right;font-variant-numeric:tabular-nums}
+  td.calc .v{background:var(--calc);color:#1a1a1a}
+  td.na{background:repeating-linear-gradient(135deg,#fafafa,#fafafa 4px,#f0f0f0 4px,#f0f0f0 8px)}
+  td.na .v{color:#bbb;text-align:center}
+  td.cell input{width:100%;height:30px;border:0;background:transparent;font-family:var(--sans);font-size:12px;font-weight:500;text-align:right;padding:0 8px;color:#0b3d24;font-variant-numeric:tabular-nums}
+  td.cell input:focus{outline:2px solid var(--sel);outline-offset:-2px;background:var(--selfill)}
+  /* hide number spinners */
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield}
+  td.namecell{padding:0}
+  td.namecell .nmwrap{display:flex;align-items:center;gap:5px;height:30px;padding:0 6px}
+  td.namecell .em{font-size:13px}
+  td.namecell input{flex:1;min-width:0;border:0;background:transparent;font-family:var(--sans);font-size:11.5px;font-weight:600;text-align:left;color:var(--ink);padding:0}
+  td.namecell input:focus{outline:2px solid var(--sel);outline-offset:-2px}
+  .nmwrap .chdel{flex:none;border:0;background:transparent;color:#ccc;font-size:12px;cursor:pointer;padding:2px 3px;border-radius:4px;line-height:1}
+  .nmwrap .chdel:hover{color:var(--neg);background:#fde}
+  td.togglecell{text-align:center}
+  td.togglecell input{accent-color:var(--xl);width:14px;height:14px;cursor:pointer}
+  tr.off td .v,tr.off td.namecell input{color:#aaa}
+  tr.off td.calc .v{color:#bbb}
+  td.codecell select{width:100%;height:30px;border:0;background:transparent;font-family:var(--sans);font-size:11.5px;font-weight:700;color:var(--xl-dk);text-align:center;cursor:pointer;-webkit-appearance:none;appearance:none}
+  td.codecell select:focus{outline:2px solid var(--sel);outline-offset:-2px}
+  td.txtcell{min-width:184px}
+  td.txtcell input{width:100%;height:30px;border:0;background:transparent;font-family:var(--sans);font-size:11.5px;font-weight:500;text-align:left;padding:0 8px;color:#333}
+  td.txtcell input:focus{outline:2px solid var(--sel);outline-offset:-2px;background:var(--selfill)}
+  /* data bar (ROAS) */
+  td.barcell{position:relative}
+  td.barcell .databar{position:absolute;left:0;top:3px;bottom:3px;z-index:0}
+  td.barcell .databar.good{background:var(--posbar)} td.barcell .databar.bad{background:var(--negbar)}
+  td.barcell .bepm{position:absolute;top:1px;bottom:1px;width:1.5px;background:#333;z-index:1}
+  td.barcell .v{position:relative;z-index:2;font-weight:700}
+  td.barcell .v.good{color:#0b5a2f} td.barcell .v.bad{color:var(--neg)}
+  td.profit .v.neg{color:var(--neg)}
+  /* SUM row */
+  tr.sumrow td{position:sticky;bottom:0;z-index:4;background:#EFEFEC;font-weight:800;border-top:2px solid var(--xl)}
+  tr.sumrow td.frz0,tr.sumrow td.frz1{z-index:5;background:#EFEFEC}
+  tr.sumrow td .v{font-weight:800}
+  tr.sumrow td.profit .v.neg{color:var(--neg)}
+  tr.sumrow td.barcell .v{color:#0b5a2f}
+
+  /* sheet tabs */
+  .tabs{display:flex;align-items:center;gap:0;background:var(--hdr);border-top:1px solid var(--grid);padding:0 8px}
+  .tab{padding:8px 16px;font-size:12px;font-weight:700;color:var(--muted);cursor:pointer;border:1px solid transparent;border-bottom:0;background:transparent;border-radius:4px 4px 0 0;margin-top:3px}
+  .tab.active{background:#fff;color:var(--xl-dk);border-color:var(--grid);border-top:2px solid var(--xl)}
+  .tab:not(.active):hover{color:var(--ink)}
+
+  /* product sheet */
+  .psheet{padding:14px;flex:1;min-height:0;overflow:auto}
+  .ptable{border-collapse:separate;border-spacing:0;font-size:12.5px;width:100%;max-width:640px}
+  .ptable th,.ptable td{border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);padding:0;background:#fff}
+  .ptable thead th{background:var(--hdr);font-weight:700;height:30px;color:#333;text-align:center;padding:0 8px}
+  .ptable td .v{height:34px;line-height:34px;padding:0 10px}
+  .ptable td input{width:100%;height:34px;border:0;background:transparent;font-family:var(--sans);font-size:12.5px;padding:0 10px;font-variant-numeric:tabular-nums}
+  .ptable td.pn input{font-weight:600;text-align:left}
+  .ptable td.pnum input{text-align:right}
+  .ptable td input:focus{outline:2px solid var(--sel);outline-offset:-2px;background:var(--selfill)}
+  .ptable td.puse{text-align:center}
+  .ptable td.puse input{width:15px;height:15px;accent-color:var(--xl);cursor:pointer}
+  .ptable td.pdel{text-align:center}
+  .ptable td.pdel button{border:0;background:transparent;color:#bbb;font-size:14px;cursor:pointer;padding:6px}
+  .ptable td.pdel button:hover{color:var(--neg)}
+  .ptable tr.activeP td{background:var(--xl-li)}
+  .paddbtn{margin-top:10px;border:1px solid var(--grid);background:#fff;color:var(--xl-dk);border-radius:3px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+  .paddbtn:hover{background:var(--xl-li);border-color:var(--xl)}
+  .pnote{font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.6;max-width:640px}
+
+  /* help sheet */
+  .help{padding:18px;max-width:680px;font-size:13px;line-height:1.7;color:#333;flex:1;min-height:0;overflow:auto}
+  .help h3{font-size:14px;color:var(--xl-dk);margin:0 0 8px;font-weight:800}
+  .help p{margin-bottom:12px}
+  .help b{color:var(--ink)}
+  .help .fx{font-family:'Segoe UI',monospace;background:var(--xl-li);border:1px solid #cfe6da;border-radius:3px;padding:2px 6px;font-size:12px;color:var(--xl-dk);font-weight:600}
+
+  .hidden{display:none}
+
+  /* UTM sheet */
+  .utminput{border:1px solid var(--grid);border-radius:3px;padding:7px 10px;font-family:var(--sans);font-size:12.5px;min-width:150px;color:var(--ink)}
+  .utminput.wide{min-width:240px;flex:1}
+  .utminput:focus{outline:2px solid var(--sel);outline-offset:-2px}
+  .utable td input{font-size:12px}
+  .utable td.un .v{font-weight:600;white-space:nowrap;font-size:12px}
+  .utable td.uurl{max-width:0}
+  .urlcell{font-family:'Segoe UI',monospace;font-size:11px;color:var(--xl-dk);padding:0 10px;height:34px;line-height:34px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .utable td.ucopy{text-align:center}
+  .copybtn{border:1px solid var(--xl);background:var(--xl-li);color:var(--xl-dk);border-radius:3px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+  .copybtn:hover,.copybtn.done{background:var(--xl);color:#fff}
+  .utable tr.uch td{background:#EAF3EE;border-top:2px solid var(--xl);padding:8px 10px;text-align:left}
+  .uch-nm{font-weight:800;font-size:12.5px;color:var(--xl-dk)}
+  .uch-sm{font-size:11px;color:var(--muted);font-family:'Segoe UI',monospace;margin-left:6px}
+  .ulink-add{margin-left:8px;border:1px solid var(--xl);background:#fff;color:var(--xl-dk);border-radius:3px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+  .ulink-add:hover{background:var(--xl);color:#fff}
+  .uaddrow td{background:#FBFCFA;padding:0}
+  .uaddline{width:100%;text-align:left;border:0;background:transparent;color:#1a5c38;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:var(--sans)}
+  .uaddline:hover{background:#EAF3EE}
+  .uutm{border:1px solid var(--grid);background:#fff;border-radius:3px;padding:1px 5px;font-family:'Segoe UI',monospace;font-size:11px;width:92px;color:#1a5c38}
+  .uutm:focus{outline:2px solid var(--xl);outline-offset:-2px}
+  .utable td.uroas{text-align:right;padding-right:10px;font-weight:700;font-variant-numeric:tabular-nums}
+  .utable td.uroas .rg,.utable td.uroas b{color:#0b5a2f}
+  .utable td.uroas .rb{color:var(--neg)}
+  .utable tr.usub td{background:#F4F7F5;font-weight:700;height:32px}
+  .utable tr.usub td b,.utable tr.ugrand td b{font-variant-numeric:tabular-nums}
+  .utable tr.ugrand td{background:#EFEFEC;border-top:2px solid var(--xl);font-weight:800;height:34px}
+  .utable td.uact{white-space:nowrap;text-align:center;padding:0 4px}
+  .ulink-del{border:0;background:transparent;color:#bbb;font-size:13px;cursor:pointer;padding:4px 6px}
+  .ulink-del:hover{color:var(--neg)}
+  .utable td.ucvr{text-align:right;padding-right:10px;font-variant-numeric:tabular-nums;color:#3C6E8F;font-weight:600}
+  .utable td.ucvr b{color:#2b5169}
+  /* marketer mode + toolbar2 + badges */
+  .mtoggle{border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;border-radius:4px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:var(--sans);white-space:nowrap}
+  .mtoggle.on{background:#fff;color:var(--xl)}
+  .mbanner{background:#FFF4E5;color:#8a5a00;border-bottom:1px solid #f0d9a8;font-size:12px;font-weight:600;padding:8px 14px}
+  body.marketer .hide-cost{display:none!important}
+  .tb2{background:#fff}
+  .tb2 .namebox{background:var(--hdr)}
+  .assume{font-size:11px;color:var(--muted);font-weight:600;display:flex;align-items:center;margin-left:4px}
+  .stable td .v{height:34px;line-height:34px;padding:0 10px}
+  .stable td.pn .v{font-weight:600;text-align:left}
+  .stable td.pnum .v{text-align:right;font-variant-numeric:tabular-nums}
+  table.grid tbody tr.stagehdr td{position:sticky;left:0;z-index:2;background:#DCEAF3;color:#1b3a5c;font-weight:800;font-size:11.5px;padding:6px 10px;border-top:2px solid #9cc0db;text-align:left}
+  table.grid tbody tr.stagesub td{background:#F0F4F7;font-weight:700}
+  table.grid tbody tr.stagesub td.frz0,table.grid tbody tr.stagesub td.frz1{background:#F0F4F7;z-index:3}
+
+  /* status bar */
+  .statusbar{flex:none;z-index:30;background:var(--xl);color:#fff;font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:14px;padding:6px 14px}
+  .statusbar .right{margin-left:auto;display:flex;gap:14px;font-variant-numeric:tabular-nums}
+  .statusbar .s-bad{color:#ffd3cd}
+</style>
+</head>
+<body>
+<div class="wb">
+
+  <div class="titlebar">
+    <div class="fn"><span class="ico">X</span>POUR스토어_마케팅예산.xlsx</div>
+    <div class="kpis">
+      <div class="kpi"><span class="k">통합 ROAS</span><span class="v tnum" id="kRoas">0%</span></div>
+      <div class="kpi hide-cost"><span class="k">예상 순이익</span><span class="v tnum" id="kProfit">0</span></div>
+      <button class="mtoggle" id="mToggle">👁 마케터 공유</button>
+    </div>
+  </div>
+
+  <div class="toolbar tb2">
+    <span class="namebox">시나리오</span>
+    <select class="fxsel" id="scenario" style="min-width:128px">
+      <option value="0.7">보수 (−30%)</option>
+      <option value="1" selected>기준</option>
+      <option value="1.3">낙관 (+30%)</option>
+    </select>
+    <span class="namebox">기간(일)</span>
+    <input class="utminput" id="periodDays" type="number" min="1" value="30" style="min-width:64px">
+    <span class="namebox hide-cost">목표매출</span>
+    <input class="utminput hide-cost" id="goalRev" type="number" min="0" value="25000000" style="min-width:118px">
+    <span class="tbnote hide-cost" id="goalResult"></span>
+    <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="rtbtn" id="btnSave">💾 저장</button>
+      <button class="rtbtn" id="btnLoad">📂 불러오기</button>
+      <button class="rtbtn" id="btnCsv">⬇ 측정 CSV</button>
+      <input type="file" id="fileLoad" accept="application/json,.json" style="display:none">
+    </span>
+  </div>
+  <div class="mbanner" id="mBanner" style="display:none">🔒 마케터 공유 모드 — 원가·마진·순이익·단가코드·판매가를 숨겼어요. 이 화면을 외부 마케터/대행사에 공유하세요. (해제: 우상단 토글)</div>
+
+  <div class="toolbar">
+    <span class="namebox">상품 fx</span>
+    <select class="fxsel" id="prodSel"></select>
+    <span class="tbnote" id="baseNote">단가코드 판매가는 이 상품 정가 기준 자동계산</span>
+  </div>
+
+  <div class="scrollhint">← 좌우로 밀어서 모든 열을 보세요 (채널=행, 지표=열)</div>
+
+  <!-- SHEET: 채널 -->
+  <div class="sheets">
+  <div id="sheet-ch">
+    <div class="rowtools">
+      <button class="rtbtn" data-add="cpc">＋ 검색·피드(CPC)</button>
+      <button class="rtbtn" data-add="cpm">＋ 컨텐츠(CPM)</button>
+      <button class="rtbtn" data-add="fixed">＋ 협찬·체험단</button>
+      <button class="rtbtn" data-add="cps">＋ 성과형</button>
+      <button class="rtbtn" data-add="direct">＋ 직접입력(배너·전화·CRM)</button>
+      <button class="rtbtn ghost" id="resetAll">초기화</button>
+      <span class="assume">ⓘ 채널 시트는 예측(가정값) · 시나리오로 조절 · 실측은 UTM·측정 탭</span>
+    </div>
+    <div class="cfbar" id="chFilterBar"></div>
+    <div class="gridwrap">
+      <table class="grid" id="grid"></table>
+    </div>
+  </div>
+
+  <!-- SHEET: 성과요약 -->
+  <div id="sheet-summary" class="hidden">
+    <div class="psheet">
+      <table class="ptable stable" id="stable"></table>
+      <div class="pnote" id="attrNote"></div>
+    </div>
+  </div>
+
+  <!-- SHEET: 상품목록 -->
+  <div id="sheet-prod" class="hidden">
+    <div class="psheet">
+      <table class="ptable" id="ptable"></table>
+      <button class="paddbtn" id="pAdd">＋ 상품 행 추가</button>
+      <button class="paddbtn" id="pImport">📥 어드민 상품 가져오기 (CSV/JSON)</button>
+      <input type="file" id="pFile" accept=".csv,.json" style="display:none">
+      <div class="pnote">‘사용’에 체크한 상품의 정가(P8)·원가·택배비가 채널표 단가코드 판매가 계산 기준이 됩니다. <b>어드민센터에서 상품을 CSV/JSON으로 내보내</b> 가져올 수 있어요 — 열 순서는 <b>상품명, 정가, 원가, 택배</b> (또는 같은 키의 JSON 배열).</div>
+    </div>
+  </div>
+
+  <!-- SHEET: UTM -->
+  <div id="sheet-utm" class="hidden">
+    <div class="rowtools">
+      <span class="namebox">랜딩 URL</span>
+      <input class="utminput wide" id="utmBase" type="text" value="https://www.pourstore.net">
+      <span class="namebox">캠페인</span>
+      <input class="utminput" id="utmCampaign" type="text" value="2026-06_launch">
+      <button class="rtbtn" id="utmCopyAll">전체 링크 복사</button>
+    </div>
+    <div class="cfbar" id="utmFilterBar"></div>
+    <div class="psheet">
+      <table class="ptable utable" id="utable"></table>
+      <div class="pnote">한 채널에 <b>링크를 여러 개</b> 넣을 수 있어요(키워드별·인플루언서별·소재별). <b>＋링크</b>로 추가하고, content로 구분해요. 각 링크에 <b>실측 광고비·주문·매출</b>을 넣으면 <b>링크별 ROAS</b>가 나오고, <b>채널 소계</b>와 <b>전체 합계</b>로 자동 합산돼요. ROAS 색은 그 채널 손익분기 기준(초록=흑자/빨강=적자). 광고·게시물엔 이 UTM 링크를 붙이고(GA4·카페24 유입경로), 레뷰·체험단은 쿠폰코드도 함께 쓰면 추적이 이중화됩니다. 메인 <b>채널</b> 시트는 계획(예측) 총합 뷰, 여기는 <b>실측</b> 뷰예요.</div>
+    </div>
+  </div>
+
+  <!-- SHEET: 도움말 -->
+  <div id="sheet-help" class="hidden">
+    <div class="help">
+      <h3>이 워크북 읽는 법</h3>
+      <p><b>구조</b> · 채널은 행, 지표는 열이에요. 흰 셀은 직접 입력, 회색 셀은 자동계산(수식)이에요. 빗금 셀은 그 채널에 해당 없는 항목입니다.</p>
+      <p><b>핵심 수식</b><br>
+        주문 = 유입(클릭·도달) × CVR<br>
+        매출 = 주문 × 판매가<br>
+        <span class="fx">ROAS = 매출 ÷ 광고비 × 100</span><br>
+        건당 공헌이익 = 판매가 − 원가 − 마켓수수료 − 택배<br>
+        <span class="fx">순이익 = 주문 × 공헌이익 − 광고비</span><br>
+        손익분기 ROAS = 100 ÷ 마진율 (ROAS 막대 안 세로선)</p>
+      <p><b>ROAS 막대</b> · 조건부 서식 데이터 막대예요. 세로선(손익분기)을 넘으면 초록(흑자), 못 넘으면 빨강(적자).</p>
+      <p><b>쿠팡파트너스</b> · 제휴 수수료는 광고비, 쿠팡 판매수수료는 변동비로 따로 잡혀요. ROAS가 높아 보여도 순이익으로 진짜 손익을 보세요.</p>
+      <p><b>레뷰·체험단</b> · 직접 ROAS가 낮게 보이는 게 정상이에요. 영상·협찬은 인지를 만들고, 그 효과는 며칠 뒤 검색 유입으로 나타나 검색광고 매출로 잡혀요. 그래서 검색을 브랜드/일반 키워드로 나눠 측정하세요.</p>
+
+      <h3 style="margin-top:20px">레뷰·체험단·협찬 — 쿠폰코드로 주문 측정</h3>
+      <p><b>왜 필요한가</b> · 영상·협찬은 보고 바로 안 사고, 나중에 ‘POUR스토어’를 검색해서 들어와요. 그래서 클릭 추적이 끊겨 검색광고 성과로 잡히거나 출처 불명이 됩니다. 채널·인플루언서마다 <b>고유 쿠폰코드</b>를 주고, 그 코드로 들어온 주문을 그 채널 성과로 셉니다.</p>
+      <p><b>세팅</b> · ① 카페24 쿠폰 기능으로 채널/인플루언서별 코드 생성 (예 <span class="fx">REVU5</span>, 인플루언서는 <span class="fx">JIYOUNG5</span>처럼 닉네임 기반). ② 할인을 살짝 줘야(5~10% 또는 배송비 무료) 사람들이 코드를 입력해요 — 혜택 없으면 추적이 거의 안 됩니다. ③ 코드는 짧고 말로 전하기 쉽게(영상에서 음성으로 전달되니까). ④ 영상 더보기·고정댓글에 코드 명시 + 전용 UTM 링크도 같이 걸어 이중 추적.</p>
+      <p><b>집계</b> · 카페24 관리자 → 쿠폰/주문 통계에서 <b>코드별 사용 건수 = 주문수</b>, <b>코드별 매출 = 기여 매출</b>. 인플루언서별 코드면 누가 잘 파는지 비교돼서 다음 협찬 선정 근거가 됩니다.</p>
+      <p><b>주의 · 과소집계</b> · 쿠폰코드는 ‘직접 전환’만 잡아요. 영상 보고 코드 없이 산 사람, 브랜드 검색으로 들어온 사람은 안 잡힙니다. 보통 실제 기여의 30~70%만 코드로 잡혀요. 그래서 <b>코드 사용수 = 최소 기여(하한선)</b>로 보고, 캠페인 기간 동안 브랜드 검색량·직접유입이 얼마나 늘었는지도 함께 보세요. <b>코드 0건이라고 실패가 아닙니다.</b></p>
+      <p><b>측정값을 표에 넣는 법</b> · 코드 주문수 ÷ 그 채널 유입 = 실측 CVR. 이 값을 채널표 CVR 칸에 넣으면 추정이 실측으로 바뀝니다.</p>
+    </div>
+  </div>
+  </div><!-- /.sheets -->
+
+  <div class="tabs">
+    <button class="tab active" data-tab="ch">채널</button>
+    <button class="tab" data-tab="summary">성과요약</button>
+    <button class="tab hide-cost" data-tab="prod">상품목록</button>
+    <button class="tab" data-tab="utm">UTM·측정</button>
+    <button class="tab" data-tab="help">도움말</button>
+  </div>
+
+  <div class="statusbar">
+    <span id="sbLeft">준비 · 활성 0개 채널</span>
+    <span class="right">
+      <span id="sbCost">광고비 합계 ₩0</span>
+      <span id="sbRoas">통합 ROAS 0%</span>
+      <span id="sbProfit">순이익 ₩0</span>
+    </span>
+  </div>
+</div>
+
+<script>
+/* ===== 단가코드 ===== */
+const CODES={P8:{label:'P8',f:1.00,fee:3},P7:{label:'P7',f:0.97,fee:10.8},P6:{label:'P6',f:0.84,fee:2},P5:{label:'P5',f:0.80,fee:0},P4:{label:'P4',f:0.76,fee:0},P3:{label:'P3',f:0.72,fee:0}};
+const CODE_ORDER=['P8','P7','P6','P5','P4','P3'];
+
+/* ===== 등록 상품 ===== */
+function productDefaults(){let id=0;const n=()=>'pp'+(++id);return [
+  {id:n(),name:'옥상 누수 패키지',list:89000,cost:39000,ship:3000},
+  {id:n(),name:'벽돌 발수 셀프키트',list:45000,cost:18000,ship:3000},
+  {id:n(),name:'탑코트재 4kg (1세대용)',list:38000,cost:15000,ship:3000},
+  {id:n(),name:'균열보수 셀프키트',list:55000,cost:22000,ship:3000},
+  {id:n(),name:'POUR코트재 18kg (B2B)',list:165000,cost:78000,ship:0},
+];}
+let products=productDefaults(); let activeProductId=products[0].id; let pSeq=100;
+let utmBase='https://www.pourstore.net'; let utmCampaign='2026-06_launch';
+let scenarioMult=1; let periodDays=30; let goalRevenue=25000000; let marketerMode=false;
+function P(){return products.find(p=>p.id===activeProductId)||products[0];}
+
+/* ===== 채널 모델 ===== */
+const MODEL_TAG={cpc:'CPC',cpm:'CPM',fixed:'고정비',cps:'CPS',direct:'직접입력'};
+const AD_DEFAULTS={cpc:{budget:500000,cpc:500,cvr:1.5},cpm:{budget:500000,cpm:4000,ctr:1.0,cvr:1.5},fixed:{units:5,unitCost:200000,reachPer:500,cvr:1.5},cps:{expRevenue:2000000,feeRate:5},direct:{budget:0,dorders:0}};
+function applyCode(ch){const c=CODES[ch.code];const p=P();ch.price=Math.round(p.list*c.f);ch.fee=c.fee;ch.cost=p.cost;ch.ship=p.ship;}
+function reapplyBase(){const p=P();state.forEach(ch=>{ch.price=Math.round(p.list*CODES[ch.code].f);ch.cost=p.cost;ch.ship=p.ship;});}
+function mk(id,ic,name,model,code,ad,on){const ch={id,on:on!==false,ic,name,model,code,removable:false,ad};applyCode(ch);return ch;}
+let lkSeq=1;
+function mklink(label,content){return {id:'lk'+(lkSeq++),label:label,content:content,clicks:0,spend:0,orders:0,revenue:0};}
+function defaults(){let id=0;const n=()=>++id;return [
+  Object.assign(mk(n(),'🟢','네이버 검색광고','cpc','P8',{budget:300000,cpc:700,cvr:2.5}),{stage:'신규',measure:'CPC 전환추적 + UTM',ctype:'수확',utm:{source:'naver',medium:'cpc'},links:[mklink('옥상누수 키워드','kw_oksang'),mklink('베란다방수 키워드','kw_veranda')]}),
+  Object.assign(mk(n(),'🟡','다음·카카오 검색','cpc','P8',{budget:100000,cpc:420,cvr:1.5}),{stage:'신규',measure:'CPC 전환추적 + UTM',ctype:'수확',utm:{source:'daum',medium:'cpc'},links:[mklink('기본 캠페인','')]}),
+  Object.assign(mk(n(),'📷','인스타·메타 (대기)','cpc','P8',{budget:300000,cpc:500,cvr:1.2},false),{stage:'신규',measure:'메타 픽셀 + UTM',ctype:'수확',utm:{source:'instagram',medium:'paid_social'},links:[mklink('피드광고 A','feed_a')]}),
+  Object.assign(mk(n(),'🎬','레뷰 유튜브·릴스(대행)','cpm','P8',{budget:1000000,cpm:4500,ctr:0.9,cvr:1.0}),{stage:'신규',measure:'쿠폰코드 + UTM링크',ctype:'인지',utm:{source:'revu',medium:'influencer'},links:[mklink('유튜버 1','yt_1'),mklink('릴스 1','reels_1')]}),
+  Object.assign(mk(n(),'🤝','체험단·협찬 5만×20','fixed','P8',{units:20,unitCost:50000,reachPer:60,cvr:2.0}),{stage:'신규',measure:'인플루언서별 쿠폰코드',ctype:'인지',utm:{source:'influencer',medium:'influencer'},links:[mklink('인플루언서 지영','revu_jiyoung'),mklink('인플루언서 민수','revu_minsu')]}),
+  Object.assign(mk(n(),'🛒','쿠팡파트너스','cps','P7',{expRevenue:3000000,feeRate:5},false),{stage:'신규',measure:'파트너스 대시보드(자동)',ctype:'직접',utm:{source:'coupang_partners',medium:'affiliate'},links:[mklink('파트너스','')]}),
+  Object.assign(mk(n(),'🔁','리타게팅 (메타·GDN)','cpm','P8',{budget:200000,cpm:3500,ctr:1.2,cvr:2.0},false),{stage:'전환',measure:'픽셀 리타게팅 + UTM',ctype:'수확',utm:{source:'meta',medium:'retargeting'},links:[mklink('장바구니 이탈','cart_abandon')]}),
+  Object.assign(mk(n(),'🖼️','자사몰 배너·기획전','direct','P8',{budget:0,dorders:8}),{stage:'전환',measure:'온사이트 클릭→전환',ctype:'직접',utm:{source:'onsite',medium:'banner'},links:[mklink('메인 배너','main_banner')]}),
+  Object.assign(mk(n(),'✉️','이메일·알림톡·푸시','direct','P8',{budget:0,dorders:5}),{stage:'전환',measure:'발송 링크 UTM + 쿠폰',ctype:'직접',utm:{source:'crm',medium:'email'},links:[mklink('재구매 알림','re_purchase')]}),
+  Object.assign(mk(n(),'🎟️','재구매·장바구니 쿠폰','direct','P8',{budget:0,dorders:0},false),{stage:'전환',measure:'쿠폰코드',ctype:'직접',utm:{source:'crm',medium:'coupon'},links:[mklink('재구매쿠폰','coupon_re')]}),
+  Object.assign(mk(n(),'📞','전화 후 상품링크 발송','direct','P8',{budget:0,dorders:3}),{stage:'직접',measure:'팀원별 전용 상품링크(UTM)',ctype:'직접',utm:{source:'sales',medium:'phone'},links:[mklink('영업 김대리','sales_kim'),mklink('영업 이주임','sales_lee')]}),
+  Object.assign(mk(n(),'🔎','자연검색·SEO/블로그','direct','P8',{budget:0,dorders:0},false),{stage:'직접',measure:'GA4 organic',ctype:'직접',utm:{source:'organic',medium:'seo'},links:[mklink('자연유입','organic')]}),
+  Object.assign(mk(n(),'🏠','직접·단골 방문','direct','P8',{budget:0,dorders:0},false),{stage:'직접',measure:'GA4 direct',ctype:'직접',utm:{source:'direct',medium:'none'},links:[mklink('직접방문','direct')]}),
+];}
+let state=defaults(); let nextId=100;
+
+/* ===== format ===== */
+const fI=n=>Math.round(n).toLocaleString('ko-KR');
+const roasTxt=x=>isFinite(x)?Math.round(x)+'%':'∞';
+const fNeg=n=>{n=Math.round(n);return n<0?'('+Math.abs(n).toLocaleString('ko-KR')+')':n.toLocaleString('ko-KR');};
+const sbWon=n=>'₩'+fI(n);
+
+/* ===== calc ===== */
+function calc(ch){
+  const a=ch.ad;let cost=0,orders=0,clicks=0,imp=0;
+  if(ch.model==='cpc'){clicks=a.cpc>0?(a.budget||0)/a.cpc:0;orders=clicks*(a.cvr||0)/100;cost=a.budget||0;}
+  else if(ch.model==='cpm'){imp=a.cpm>0?(a.budget||0)/a.cpm*1000:0;clicks=imp*(a.ctr||0)/100;orders=clicks*(a.cvr||0)/100;cost=a.budget||0;}
+  else if(ch.model==='fixed'){clicks=(a.units||0)*(a.reachPer||0);orders=clicks*(a.cvr||0)/100;cost=(a.units||0)*(a.unitCost||0);}
+  else if(ch.model==='cps'){orders=ch.price>0?(a.expRevenue||0)/ch.price:0;cost=(a.expRevenue||0)*(a.feeRate||0)/100;}
+  else if(ch.model==='direct'){cost=a.budget||0;orders=a.dorders||0;}
+  if(ch.model!=='cps'&&ch.model!=='direct')orders*=scenarioMult;
+  const revenue=orders*(ch.price||0);
+  const varPer=(ch.cost||0)+(ch.price||0)*(ch.fee||0)/100+(ch.ship||0);
+  const contribPer=(ch.price||0)-varPer;
+  const profit=orders*contribPer-cost;
+  const chMargin=ch.price>0?contribPer/ch.price*100:0;
+  const roas=cost>0?revenue/cost*100:(revenue>0?Infinity:0);
+  const bep=chMargin>0?10000/chMargin:Infinity;
+  return {cost,orders,revenue,profit,chMargin,roas,bep,contrib:orders*contribPer};
+}
+
+/* ===== columns ===== */
+const COLS=[
+  {key:'on',type:'toggle'},
+  {key:'name',type:'name'},
+  {key:'measure',type:'txt',grp:'mz',label:'측정방식'},
+  {key:'stage',type:'stage',grp:'mz',label:'단계'},
+  {key:'model',type:'model',grp:'mz',label:'모델'},
+  {key:'budget',type:'in',side:'ad',ap:['cpc','cpm','direct'],grp:'ad',label:'예산·비용(₩)'},
+  {key:'cpc',type:'in',side:'ad',ap:['cpc'],grp:'ad',label:'CPC(₩)'},
+  {key:'cpm',type:'in',side:'ad',ap:['cpm'],grp:'ad',label:'CPM(₩)'},
+  {key:'ctr',type:'in',side:'ad',ap:['cpm'],grp:'ad',label:'CTR(%)'},
+  {key:'cvr',type:'in',side:'ad',ap:['cpc','cpm','fixed'],grp:'ad',label:'CVR(%)'},
+  {key:'units',type:'in',side:'ad',ap:['fixed'],grp:'ad',label:'건수'},
+  {key:'unitCost',type:'in',side:'ad',ap:['fixed'],grp:'ad',label:'건당비(₩)'},
+  {key:'reachPer',type:'in',side:'ad',ap:['fixed'],grp:'ad',label:'도달(명)'},
+  {key:'expRevenue',type:'in',side:'ad',ap:['cps'],grp:'ad',label:'발생매출(₩)'},
+  {key:'feeRate',type:'in',side:'ad',ap:['cps'],grp:'ad',label:'제휴(%)'},
+  {key:'dorders',type:'in',side:'ad',ap:['direct'],grp:'ad',label:'주문(직접)'},
+  {key:'code',type:'code',grp:'pr',label:'코드'},
+  {key:'price',type:'in',side:'prod',ap:'all',grp:'pr',label:'판매가(₩)'},
+  {key:'cost',type:'in',side:'prod',ap:'all',grp:'pr',label:'원가(₩)'},
+  {key:'fee',type:'in',side:'prod',ap:'all',grp:'pr',label:'수수료(%)'},
+  {key:'ship',type:'in',side:'prod',ap:'all',grp:'pr',label:'택배(₩)'},
+  {key:'adcost',type:'calc',grp:'rs',label:'광고비(₩)'},
+  {key:'orders',type:'calc',grp:'rs',label:'주문(건)'},
+  {key:'revenue',type:'calc',grp:'rs',label:'매출(₩)'},
+  {key:'roas',type:'bar',grp:'rs',label:'ROAS(%)'},
+  {key:'profit',type:'calc',grp:'rs',label:'순이익(₩)'},
+];
+const ROAS_SCALE=800; // 데이터 막대 고정 스케일
+function applies(ch,col){if(!col.ap)return true;if(col.ap==='all')return true;return col.ap.includes(ch.model);}
+const SENSITIVE=['code','price','cost','fee','ship','profit'];
+function visCols(){return marketerMode?COLS.filter(c=>SENSITIVE.indexOf(c.key)<0):COLS;}
+
+function calcVal(ch,r,key){
+  if(key==='adcost')return fI(r.cost);
+  if(key==='orders')return fI(r.orders);
+  if(key==='revenue')return fI(r.revenue);
+  if(key==='profit')return fNeg(r.profit);
+  return '';
+}
+function barCellHTML(r){
+  const good=r.profit>=0;
+  const fin=isFinite(r.roas);
+  const w=fin?Math.min(Math.max(r.roas,0)/ROAS_SCALE*100,100):100;
+  const bx=r.bep===Infinity?100:Math.min(r.bep/ROAS_SCALE*100,100);
+  const t=fin?Math.round(r.roas):'∞';
+  return `<span class="databar ${good?'good':'bad'}" style="width:${w}%"></span><span class="bepm" style="left:${bx}%"></span><span class="v ${good?'good':'bad'}">${t}</span>`;
+}
+
+function cellHTML(ch,col){
+  const r=()=>0;
+  if(col.type==='toggle')return `<td class="cell togglecell frz0"><input type="checkbox" data-togglerow="${ch.id}" ${ch.on?'checked':''}></td>`;
+  if(col.type==='name')return `<td class="cell namecell frz1"><div class="nmwrap"><span class="em">${ch.ic}</span><input type="text" data-row="${ch.id}" data-name value="${esc(ch.name)}"><button class="chdel" data-chdel="${ch.id}" title="채널 삭제">✕</button></div></td>`;
+  if(col.type==='stage'){const o=['신규','전환','직접'].map(s=>`<option ${ch.stage===s?'selected':''}>${s}</option>`).join('');return `<td class="cell codecell"><select data-stagerow="${ch.id}">${o}</select></td>`;}
+  if(col.type==='model'){const M={cpc:'CPC',cpm:'CPM',fixed:'고정비',cps:'성과형',direct:'직접입력'};const o=Object.keys(M).map(k=>`<option value="${k}" ${ch.model===k?'selected':''}>${M[k]}</option>`).join('');return `<td class="cell codecell"><select data-modelrow="${ch.id}">${o}</select></td>`;}
+  if(col.type==='code'){
+    const opts=CODE_ORDER.map(c=>`<option value="${c}" ${ch.code===c?'selected':''}>${c}</option>`).join('');
+    return `<td class="cell codecell"><select data-coderow="${ch.id}">${opts}</select></td>`;
+  }
+  if(col.type==='in'){
+    if(!applies(ch,col))return `<td class="cell na"><span class="v">—</span></td>`;
+    const val=col.side==='ad'?ch.ad[col.key]:ch[col.key];
+    return `<td class="cell"><input type="number" inputmode="decimal" min="0" data-row="${ch.id}" data-side="${col.side}" data-key="${col.key}" value="${val}"></td>`;
+  }
+  if(col.type==='txt'){const v=ch[col.key]||'';return `<td class="cell txtcell"><input type="text" data-row="${ch.id}" data-key="${col.key}" data-side="meta" value="${esc(v)}"></td>`;}
+  // calc / bar handled in row render with computed r
+  return '';
+}
+
+function rowHTML(ch){
+  const r=calc(ch);
+  let tds='';
+  visCols().forEach(col=>{
+    if(col.type==='calc'){
+      const cls=col.key==='profit'?'profit':'';
+      const valcls=(col.key==='profit'&&r.profit<0)?'v neg':'v';
+      tds+=`<td class="cell calc ${cls}" data-row="${ch.id}" data-c="${col.key}"><span class="${valcls}">${calcVal(ch,r,col.key)}</span></td>`;
+    }else if(col.type==='bar'){
+      tds+=`<td class="cell barcell" data-row="${ch.id}" data-c="roas">${barCellHTML(r)}</td>`;
+    }else{
+      tds+=cellHTML(ch,col);
+    }
+  });
+  return `<tr data-rowtr="${ch.id}" class="${ch.on?'':'off'}">${tds}</tr>`;
+}
+
+function headHTML(){
+  const C=visCols();
+  const bk='<th class="frz0 g-bk"></th><th class="frz1 g-bk"></th>';
+  let mzN=0,adN=0,prN=0,rsN=0;
+  C.forEach(c=>{if(c.grp==='mz')mzN++;else if(c.grp==='ad')adN++;else if(c.grp==='pr')prN++;else if(c.grp==='rs')rsN++;});
+  let grpcells='';
+  grpcells+=mzN?`<th class="g-mz" colspan="${mzN}">채널 설정</th>`:'';
+  grpcells+=adN?`<th class="g-ad" colspan="${adN}">광고 입력</th>`:'';
+  grpcells+=prN?`<th class="g-pr" colspan="${prN}">상품 단가</th>`:'';
+  grpcells+=rsN?`<th class="g-rs" colspan="${rsN}">결과 · 자동계산</th>`:'';
+  const grp=`<tr class="grp">${bk}${grpcells}</tr>`;
+  let cols='<th class="cols frz0"></th><th class="cols frz1" style="text-align:left;padding-left:8px">채널</th>';
+  C.forEach(c=>{if(c.type==='toggle'||c.type==='name')return;const al=c.type==='txt'?' style="text-align:left;padding-left:8px"':'';cols+=`<th class="cols"${al}>${c.label}</th>`;});
+  return `<thead>${grp}<tr class="cols">${cols}</tr></thead>`;
+}
+
+function sumRowHTML(){
+  const a=state.filter(c=>c.on);let cost=0,rev=0,orders=0,contrib=0,profit=0;
+  a.forEach(c=>{const r=calc(c);cost+=r.cost;rev+=r.revenue;orders+=r.orders;contrib+=r.contrib;profit+=r.profit;});
+  const roas=cost>0?rev/cost*100:0;const bMargin=rev>0?contrib/rev*100:0;const bBep=bMargin>0?10000/bMargin:Infinity;
+  const good=profit>=0;
+  let tds=`<td class="cell frz0"></td><td class="cell frz1"><div class="nmwrap"><b style="font-size:11.5px">합계 (SUM)</b></div></td>`;
+  visCols().forEach(col=>{
+    if(col.type==='toggle'||col.type==='name')return;
+    if(col.key==='adcost')tds+=`<td class="cell calc"><span class="v" id="sumCost">${fI(cost)}</span></td>`;
+    else if(col.key==='orders')tds+=`<td class="cell calc"><span class="v" id="sumOrders">${fI(orders)}</span></td>`;
+    else if(col.key==='revenue')tds+=`<td class="cell calc"><span class="v" id="sumRev">${fI(rev)}</span></td>`;
+    else if(col.key==='roas'){const w=Math.min(roas/ROAS_SCALE*100,100);const bx=bBep===Infinity?100:Math.min(bBep/ROAS_SCALE*100,100);
+      tds+=`<td class="cell barcell" id="sumRoasCell"><span class="databar ${good?'good':'bad'}" style="width:${w}%"></span><span class="bepm" style="left:${bx}%"></span><span class="v">${Math.round(roas)}</span></td>`;}
+    else if(col.key==='profit')tds+=`<td class="cell calc profit"><span class="v ${profit<0?'neg':''}" id="sumProfit">${fNeg(profit)}</span></td>`;
+    else tds+=`<td class="cell calc"><span class="v"></span></td>`;
+  });
+  return `<tr class="sumrow">${tds}</tr>`;
+}
+
+const STAGES=[{k:'신규',label:'🟧 신규유입 (유료 · 새 손님 사오기)'},{k:'전환',label:'🟦 전환·리텐션 (있는 손님 살리기)'},{k:'직접',label:'⬜ 직접·무료'}];
+const STAGE_SHORT={'신규':'신규유입','전환':'전환·리텐션','직접':'직접·무료'};
+let chanFilter='all';
+function chanFilterBarHTML(){
+  let b=`<button class="cfbtn ${chanFilter==='all'?'on':''}" data-cfilter="all">📋 전체보기</button>`;
+  state.forEach(ch=>{const nm=ch.name.length>11?ch.name.slice(0,11)+'…':ch.name;b+=`<button class="cfbtn ${chanFilter==ch.id?'on':''}${ch.on?'':' dim'}" data-cfilter="${ch.id}">${ch.ic} ${esc(nm)}</button>`;});
+  return b;
+}
+function renderChanFilter(){const a=document.getElementById('chFilterBar');if(a)a.innerHTML=chanFilterBarHTML();const u=document.getElementById('utmFilterBar');if(u)u.innerHTML=chanFilterBarHTML();}
+function stageSubRow(k,C){
+  const a=state.filter(c=>c.on&&c.stage===k);let cost=0,rev=0,orders=0,contrib=0,profit=0;
+  a.forEach(c=>{const r=calc(c);cost+=r.cost;rev+=r.revenue;orders+=r.orders;contrib+=r.contrib;profit+=r.profit;});
+  const roas=cost>0?rev/cost*100:(rev>0?Infinity:0);
+  let tds=`<td class="cell frz0"></td><td class="cell frz1"><div class="nmwrap"><b style="font-size:11px">${STAGE_SHORT[k]} 소계</b></div></td>`;
+  C.forEach(col=>{if(col.type==='toggle'||col.type==='name')return;
+    if(col.key==='adcost')tds+=`<td class="cell calc"><span class="v" id="st-${k}-cost">${fI(cost)}</span></td>`;
+    else if(col.key==='orders')tds+=`<td class="cell calc"><span class="v" id="st-${k}-ord">${fI(orders)}</span></td>`;
+    else if(col.key==='revenue')tds+=`<td class="cell calc"><span class="v" id="st-${k}-rev">${fI(rev)}</span></td>`;
+    else if(col.key==='roas')tds+=`<td class="cell calc"><span class="v" id="st-${k}-roas">${roasTxt(roas)}</span></td>`;
+    else if(col.key==='profit')tds+=`<td class="cell calc profit"><span class="v ${profit<0?'neg':''}" id="st-${k}-prof">${fNeg(profit)}</span></td>`;
+    else tds+=`<td class="cell calc"><span class="v"></span></td>`;
+  });
+  return `<tr class="stagesub">${tds}</tr>`;
+}
+function renderGrid(){
+  const C=visCols();let body='';
+  if(chanFilter!=='all'){
+    const ch=state.find(c=>c.id==chanFilter);
+    if(ch){const st=STAGES.find(s=>s.k===ch.stage);body+=`<tr class="stagehdr"><td colspan="${C.length}">${st?st.label:''}</td></tr>`;body+=rowHTML(ch);}
+  }else{
+    STAGES.forEach(st=>{
+      const chs=state.filter(c=>c.stage===st.k);if(chs.length===0)return;
+      body+=`<tr class="stagehdr"><td colspan="${C.length}">${st.label}</td></tr>`;
+      chs.forEach(ch=>body+=rowHTML(ch));
+      body+=stageSubRow(st.k,C);
+    });
+  }
+  document.getElementById('grid').innerHTML=headHTML()+'<tbody>'+body+sumRowHTML()+'</tbody>';
+}
+
+/* ===== totals / status / kpi ===== */
+function updateTotals(){
+  const a=state.filter(c=>c.on);let cost=0,rev=0,orders=0,contrib=0,profit=0;
+  a.forEach(c=>{const r=calc(c);cost+=r.cost;rev+=r.revenue;orders+=r.orders;contrib+=r.contrib;profit+=r.profit;});
+  const roas=cost>0?rev/cost*100:0;const bMargin=rev>0?contrib/rev*100:0;const bBep=bMargin>0?10000/bMargin:Infinity;const good=profit>=0;
+  const set=(id,t)=>{const e=document.getElementById(id);if(e)e.textContent=t;};
+  set('sumCost',fI(cost));set('sumOrders',fI(orders));set('sumRev',fI(rev));
+  const sp=document.getElementById('sumProfit');if(sp){sp.textContent=fNeg(profit);sp.className='v '+(profit<0?'neg':'');}
+  const sc=document.getElementById('sumRoasCell');if(sc){const w=Math.min(roas/ROAS_SCALE*100,100);const bx=bBep===Infinity?100:Math.min(bBep/ROAS_SCALE*100,100);
+    sc.innerHTML=`<span class="databar ${good?'good':'bad'}" style="width:${w}%"></span><span class="bepm" style="left:${bx}%"></span><span class="v">${Math.round(roas)}</span>`;}
+  // KPI
+  const kr=document.getElementById('kRoas');kr.textContent=Math.round(roas)+'%';kr.className='v tnum'+(good?'':' bad');
+  const kp=document.getElementById('kProfit');kp.textContent=fNeg(profit);kp.className='v tnum'+(good?'':' bad');
+  // status
+  document.getElementById('sbLeft').textContent=`준비 · 활성 ${a.length}개 채널 · 블렌디드 마진 ${Math.round(bMargin)}% · 손익분기 ${bBep===Infinity?'∞':Math.round(bBep)+'%'}`;
+  document.getElementById('sbCost').textContent='광고비 합계 '+sbWon(cost);
+  const sbr=document.getElementById('sbRoas');sbr.textContent='통합 ROAS '+Math.round(roas)+'%';sbr.className=good?'':'s-bad';
+  const sbp=document.getElementById('sbProfit');sbp.textContent='순이익 '+(profit<0?'-₩'+fI(Math.abs(profit)):'₩'+fI(profit));sbp.className=good?'':'s-bad';
+  // 목표 역산
+  const need=roas>0?goalRevenue/(roas/100):0;const gap=need-cost;
+  const ge=document.getElementById('goalResult');
+  if(ge)ge.innerHTML= roas>0?`이 ROAS면 필요 광고비 <b>${sbWon(need)}</b> · 현재 ${sbWon(cost)} · ${gap>0?'추가 <b style="color:#c00">'+sbWon(gap)+'</b>':'<b style="color:#0b5a2f">목표 충분</b>'}`:'예산을 입력하세요';
+  // 페이싱 + 마케터 상태
+  const daily=periodDays>0?cost/periodDays:0;
+  if(marketerMode)document.getElementById('sbLeft').textContent=`마케터 공유 모드 · 활성 ${a.length}개 채널 · 일 평균 광고비 ${sbWon(daily)}`;
+  else document.getElementById('sbLeft').textContent=`활성 ${a.length}개 · 블렌디드 마진 ${Math.round(bMargin)}% · 손익분기 ${bBep===Infinity?'∞':Math.round(bBep)+'%'} · 일평균 ${sbWon(daily)}`;
+  // 단계별 소계
+  STAGES.forEach(st=>{const sa=state.filter(c=>c.on&&c.stage===st.k);let sc2=0,sr=0,so=0,sp2=0;sa.forEach(c=>{const r=calc(c);sc2+=r.cost;sr+=r.revenue;so+=r.orders;sp2+=r.profit;});const sro=sc2>0?sr/sc2*100:(sr>0?Infinity:0);
+    setT('st-'+st.k+'-cost',fI(sc2));setT('st-'+st.k+'-ord',fI(so));setT('st-'+st.k+'-rev',fI(sr));setT('st-'+st.k+'-roas',roasTxt(sro));
+    const pe=document.getElementById('st-'+st.k+'-prof');if(pe){pe.textContent=fNeg(sp2);pe.className='v '+(sp2<0?'neg':'');}});
+}
+
+function updateRow(ch){
+  const r=calc(ch);
+  const setc=(key,txt,neg)=>{const el=document.querySelector(`[data-row="${ch.id}"][data-c="${key}"] .v`);if(el){el.textContent=txt;if(key==='profit')el.className='v '+(neg?'neg':'');}};
+  setc('adcost',fI(r.cost));setc('orders',fI(r.orders));setc('revenue',fI(r.revenue));setc('profit',fNeg(r.profit),r.profit<0);
+  const bc=document.querySelector(`[data-row="${ch.id}"][data-c="roas"]`);if(bc)bc.innerHTML=barCellHTML(r);
+  updateTotals();
+}
+
+/* ===== product sheet ===== */
+function renderProdSheet(){
+  let head='<thead><tr><th style="width:42px">사용</th><th>상품명</th><th style="width:92px">정가(₩)</th><th style="width:86px">원가(₩)</th><th style="width:78px">택배(₩)</th><th style="width:36px"></th></tr></thead>';
+  let body=products.map(p=>{
+    const act=p.id===activeProductId;
+    return `<tr class="${act?'activeP':''}">
+      <td class="puse"><input type="radio" name="puse" ${act?'checked':''} data-puse="${p.id}"></td>
+      <td class="pn"><input type="text" data-pf="name" data-pid="${p.id}" value="${esc(p.name)}"></td>
+      <td class="pnum"><input type="number" min="0" data-pf="list" data-pid="${p.id}" value="${p.list}"></td>
+      <td class="pnum"><input type="number" min="0" data-pf="cost" data-pid="${p.id}" value="${p.cost}"></td>
+      <td class="pnum"><input type="number" min="0" data-pf="ship" data-pid="${p.id}" value="${p.ship}"></td>
+      <td class="pdel"><button data-pdel="${p.id}" ${products.length<=1?'disabled style="opacity:.3"':''}>✕</button></td>
+    </tr>`;}).join('');
+  document.getElementById('ptable').innerHTML=head+'<tbody>'+body+'</tbody>';
+}
+function renderProdSel(){
+  document.getElementById('prodSel').innerHTML=products.map(p=>`<option value="${p.id}" ${p.id===activeProductId?'selected':''}>${esc(p.name)} · ${fI(p.list)}원</option>`).join('');
+  const p=P();document.getElementById('baseNote').textContent= marketerMode?`기준 ${p.name} · 정가 ${fI(p.list)}`:`기준 ${p.name} · 정가 ${fI(p.list)} / 원가 ${fI(p.cost)} / 택배 ${fI(p.ship)}`;
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+
+/* ===== UTM (다중 링크 측정 장부) ===== */
+function buildUtm(ch,lk){
+  const base=(utmBase||'').trim();const parts=[];
+  const add=(k,v)=>{v=(v||'').trim();if(v)parts.push(k+'='+encodeURIComponent(v));};
+  add('utm_source',ch.utm.source);add('utm_medium',ch.utm.medium);add('utm_campaign',utmCampaign);add('utm_content',lk.content);
+  const q=parts.join('&');return base+(q?((base.indexOf('?')>=0?'&':'?')+q):'');
+}
+function findLink(id){for(const ch of state){const lk=ch.links.find(x=>x.id===id);if(lk)return{ch,lk};}return null;}
+function renderUtmSheet(){
+  const head='<thead><tr>'
+    +'<th style="text-align:left;min-width:112px">링크 / 라벨</th>'
+    +'<th style="width:110px">content</th>'
+    +'<th style="text-align:left;min-width:140px">UTM 링크</th>'
+    +'<th style="width:64px">클릭</th>'
+    +'<th style="width:58px">주문</th>'
+    +'<th style="width:62px">CVR</th>'
+    +'<th style="width:88px">광고비(₩)</th>'
+    +'<th style="width:92px">매출(₩)</th>'
+    +'<th style="width:60px">ROAS</th>'
+    +'<th style="width:78px"></th></tr></thead>';
+  let rows='';let gC=0,gS=0,gO=0,gR=0;
+  (chanFilter==='all'?state:state.filter(c=>c.id==chanFilter)).forEach(ch=>{
+    const bep=calc(ch).bep;
+    rows+=`<tr class="uch"><td colspan="10"><span class="uch-nm">${ch.ic} ${esc(ch.name)}</span> <span class="uch-sm">source=<input class="uutm" data-utm="source" data-uch="${ch.id}" value="${esc(ch.utm.source||'')}"> · medium=<input class="uutm" data-utm="medium" data-uch="${ch.id}" value="${esc(ch.utm.medium||'')}"></span></td></tr>`;
+    let c=0,s=0,o=0,r=0;
+    ch.links.forEach(lk=>{
+      c+=lk.clicks;s+=lk.spend;o+=lk.orders;r+=lk.revenue;
+      const roas=lk.spend>0?lk.revenue/lk.spend*100:0;const good=roas>=bep;
+      const cvr=lk.clicks>0?lk.orders/lk.clicks*100:0;
+      const url=buildUtm(ch,lk);
+      rows+=`<tr class="ulink">
+        <td class="pn"><input type="text" data-lk="label" data-lid="${lk.id}" value="${esc(lk.label)}"></td>
+        <td><input type="text" data-lk="content" data-lid="${lk.id}" value="${esc(lk.content)}" placeholder="(구분값)"></td>
+        <td class="uurl"><div class="urlcell" id="url-${lk.id}" title="${esc(url)}">${esc(url)}</div></td>
+        <td class="pnum"><input type="number" min="0" data-lkn="clicks" data-lid="${lk.id}" value="${lk.clicks}"></td>
+        <td class="pnum"><input type="number" min="0" data-lkn="orders" data-lid="${lk.id}" value="${lk.orders}"></td>
+        <td class="ucvr"><span id="cvr-${lk.id}">${lk.clicks>0?cvr.toFixed(1)+'%':'—'}</span></td>
+        <td class="pnum"><input type="number" min="0" data-lkn="spend" data-lid="${lk.id}" value="${lk.spend}"></td>
+        <td class="pnum"><input type="number" min="0" data-lkn="revenue" data-lid="${lk.id}" value="${lk.revenue}"></td>
+        <td class="uroas"><span id="lroas-${lk.id}" class="${good?'rg':'rb'}">${Math.round(roas)}%</span></td>
+        <td class="uact"><button class="copybtn" data-copylk="${lk.id}">복사</button><button class="ulink-del" data-dellink="${lk.id}">✕</button></td>
+      </tr>`;
+    });
+    gC+=c;gS+=s;gO+=o;gR+=r;const cro=s>0?r/s*100:0;const ccvr=c>0?o/c*100:0;
+    rows+=`<tr class="uaddrow"><td colspan="10"><button class="uaddline" data-addlink="${ch.id}">＋ 링크 행 추가</button></td></tr>`;
+    rows+=`<tr class="usub"><td colspan="3" style="text-align:right;padding-right:10px">${esc(ch.name)} 소계</td>
+      <td class="pnum"><b id="ccl-${ch.id}">${fI(c)}</b></td>
+      <td class="pnum"><b id="cor-${ch.id}">${fI(o)}</b></td>
+      <td class="ucvr"><b id="ccvr-${ch.id}">${c>0?ccvr.toFixed(1)+'%':'—'}</b></td>
+      <td class="pnum"><b id="csp-${ch.id}">${fI(s)}</b></td>
+      <td class="pnum"><b id="crv-${ch.id}">${fI(r)}</b></td>
+      <td class="uroas"><b id="cro-${ch.id}">${Math.round(cro)}%</b></td><td></td></tr>`;
+  });
+  gC=0;gS=0;gO=0;gR=0;state.forEach(ch=>ch.links.forEach(lk=>{gC+=lk.clicks;gS+=lk.spend;gO+=lk.orders;gR+=lk.revenue;}));
+  const gro=gS>0?gR/gS*100:0;const gcvr=gC>0?gO/gC*100:0;
+  rows+=`<tr class="ugrand"><td colspan="3" style="text-align:right;padding-right:10px">실측 합계 (전체)</td>
+    <td class="pnum"><b id="gcl">${fI(gC)}</b></td>
+    <td class="pnum"><b id="gor">${fI(gO)}</b></td>
+    <td class="ucvr"><b id="gcvr">${gC>0?gcvr.toFixed(1)+'%':'—'}</b></td>
+    <td class="pnum"><b id="gsp">${fI(gS)}</b></td>
+    <td class="pnum"><b id="grv">${fI(gR)}</b></td>
+    <td class="uroas"><b id="gro">${Math.round(gro)}%</b></td><td></td></tr>`;
+  document.getElementById('utable').innerHTML=head+'<tbody>'+rows+'</tbody>';
+}
+function setT(id,t){const e=document.getElementById(id);if(e)e.textContent=t;}
+function refreshUtmCalc(){
+  let gC=0,gS=0,gO=0,gR=0;
+  state.forEach(ch=>{const bep=calc(ch).bep;let c=0,s=0,o=0,r=0;
+    ch.links.forEach(lk=>{c+=lk.clicks;s+=lk.spend;o+=lk.orders;r+=lk.revenue;
+      const lr=lk.spend>0?lk.revenue/lk.spend*100:0;const el=document.getElementById('lroas-'+lk.id);if(el){el.textContent=Math.round(lr)+'%';el.className=lr>=bep?'rg':'rb';}
+      setT('cvr-'+lk.id,lk.clicks>0?(lk.orders/lk.clicks*100).toFixed(1)+'%':'—');});
+    gC+=c;gS+=s;gO+=o;gR+=r;
+    setT('ccl-'+ch.id,fI(c));setT('cor-'+ch.id,fI(o));setT('ccvr-'+ch.id,c>0?(o/c*100).toFixed(1)+'%':'—');setT('csp-'+ch.id,fI(s));setT('crv-'+ch.id,fI(r));setT('cro-'+ch.id,(s>0?Math.round(r/s*100):0)+'%');});
+  setT('gcl',fI(gC));setT('gor',fI(gO));setT('gcvr',gC>0?(gO/gC*100).toFixed(1)+'%':'—');setT('gsp',fI(gS));setT('grv',fI(gR));setT('gro',(gS>0?Math.round(gR/gS*100):0)+'%');
+}
+function updateUrlOne(lk,ch){const el=document.getElementById('url-'+lk.id);if(el){const u=buildUtm(ch,lk);el.textContent=u;el.title=u;}}
+function updateUtmUrls(){state.forEach(ch=>ch.links.forEach(lk=>updateUrlOne(lk,ch)));}
+
+/* ===== 성과요약 (계획 vs 실측) ===== */
+function renderSummarySheet(){
+  const tb=document.getElementById('stable');if(!tb)return;
+  let head='<thead><tr><th style="text-align:left;min-width:120px">채널</th><th style="width:60px">유형</th><th style="width:86px">계획 ROAS</th><th style="width:86px">실측 ROAS</th><th style="width:64px">차이</th><th style="width:98px">계획 매출</th><th style="width:98px">실측 매출</th></tr></thead>';
+  let body='';let aw=0,hv=0;
+  state.forEach(ch=>{
+    const plan=calc(ch);let s=0,r=0;ch.links.forEach(l=>{s+=l.spend;r+=l.revenue;});
+    const mRoas=s>0?r/s*100:0;const diff=mRoas-plan.roas;const has=s>0;
+    body+=`<tr${ch.on?'':' style="opacity:.5"'}>
+      <td class="pn"><div class="v">${ch.ic} ${esc(ch.name)}</div></td>
+      <td style="text-align:center"><div class="v">${ch.ctype||'-'}</div></td>
+      <td class="pnum"><div class="v">${Math.round(plan.roas)}%</div></td>
+      <td class="pnum"><div class="v">${has?Math.round(mRoas)+'%':'—'}</div></td>
+      <td class="pnum"><div class="v" style="color:${!has?'#bbb':(diff>=0?'#0b5a2f':'var(--neg)')}">${has?(diff>=0?'+':'')+Math.round(diff)+'pp':'—'}</div></td>
+      <td class="pnum"><div class="v">${fI(plan.revenue)}</div></td>
+      <td class="pnum"><div class="v">${has?fI(r):'—'}</div></td></tr>`;
+    if(ch.on){if(ch.ctype==='인지')aw+=s;else if(ch.ctype==='수확')hv+=s;}
+  });
+  tb.innerHTML=head+'<tbody>'+body+'</tbody>';
+  const an=document.getElementById('attrNote');if(an)an.innerHTML=`<b>어트리뷰션 주의</b> · UTM·쿠폰은 라스트클릭이라 인지 채널(레뷰·체험단)은 낮게, 수확 채널(검색)은 높게 잡혀요. 실측 광고비 — 인지 <b>${sbWon(aw)}</b> · 수확 <b>${sbWon(hv)}</b>. 인지 비중이 큰데 검색 ROAS가 좋다면 그 공의 일부는 인지 채널 몫이에요. 정확히 보려면 캠페인 기간 <b>브랜드 검색량 상승분</b>을 함께 보세요.`;
+}
+
+/* ===== 저장 / 내보내기 ===== */
+function downloadFile(name,content,mime){try{const blob=new Blob([content],{type:mime});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},120);}catch(e){alert('내보내기 실패: '+e.message);}}
+function exportJSON(){const data={v:2,products,activeProductId,state,utmBase,utmCampaign,scenarioMult,periodDays,goalRevenue};downloadFile('pourstore-마케팅.json',JSON.stringify(data,null,2),'application/json');}
+function exportCSV(){
+  const rows=[['채널','유형','링크','UTM링크','클릭','주문','CVR(%)','광고비','매출','ROAS(%)']];
+  state.forEach(ch=>ch.links.forEach(lk=>{const cvr=lk.clicks>0?(lk.orders/lk.clicks*100).toFixed(2):'';const roas=lk.spend>0?Math.round(lk.revenue/lk.spend*100):'';rows.push([ch.name,ch.ctype||'',lk.label,buildUtm(ch,lk),lk.clicks,lk.orders,cvr,lk.spend,lk.revenue,roas]);}));
+  const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  downloadFile('pourstore-측정.csv',csv,'text/csv');
+}
+function importJSON(file){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);
+  if(d.products)products=d.products;if(d.activeProductId)activeProductId=d.activeProductId;if(d.state)state=d.state;
+  if(d.utmBase!=null)utmBase=d.utmBase;if(d.utmCampaign!=null)utmCampaign=d.utmCampaign;if(d.scenarioMult)scenarioMult=d.scenarioMult;if(d.periodDays)periodDays=d.periodDays;if(d.goalRevenue)goalRevenue=d.goalRevenue;
+  state.forEach(ch=>{if(!ch.links)ch.links=[mklink('기본','')];ch.links.forEach(l=>{if(l.clicks==null)l.clicks=0;if(l.spend==null)l.spend=0;if(l.orders==null)l.orders=0;if(l.revenue==null)l.revenue=0;});if(!ch.utm)ch.utm={source:'',medium:''};if(!ch.ctype)ch.ctype='수확';if(!ch.stage)ch.stage='신규';if(ch.model==='direct'&&ch.ad&&ch.ad.dorders==null)ch.ad.dorders=0;});
+  syncControls();renderAll();}catch(e){alert('불러오기 실패: 파일 형식을 확인하세요.');}};rd.readAsText(file);}
+function syncControls(){const q=id=>document.getElementById(id);
+  if(q('utmBase'))q('utmBase').value=utmBase;if(q('utmCampaign'))q('utmCampaign').value=utmCampaign;
+  if(q('scenario'))q('scenario').value=String(scenarioMult);if(q('periodDays'))q('periodDays').value=periodDays;if(q('goalRev'))q('goalRev').value=goalRevenue;}
+function importProducts(file){const rd=new FileReader();rd.onload=()=>{try{
+  let arr=[];const txt=rd.result.trim();
+  if(file.name.toLowerCase().endsWith('.json')||txt[0]==='['){const j=JSON.parse(txt);arr=(Array.isArray(j)?j:[]).map(o=>({name:String(o.name||o['상품명']||o.title||'상품'),list:+(o.list||o['정가']||o.price||0),cost:+(o.cost||o['원가']||0),ship:+(o.ship||o['택배']||o['배송비']||0)}));}
+  else{const lines=txt.split(/\r?\n/).filter(x=>x.trim());let start=0;if(lines.length){const f=lines[0].split(',');if(isNaN(parseFloat((f[1]||'').replace(/"/g,''))))start=1;}for(let i=start;i<lines.length;i++){const c=lines[i].split(',').map(s=>s.replace(/^"|"$/g,'').trim());if(!c[0])continue;arr.push({name:c[0],list:parseFloat(c[1])||0,cost:parseFloat(c[2])||0,ship:parseFloat(c[3])||0});}}
+  if(!arr.length){alert('가져올 상품을 찾지 못했어요. 열 순서(상품명,정가,원가,택배)를 확인하세요.');return;}
+  arr.forEach(p=>products.push({id:'pp'+(pSeq++),name:p.name,list:p.list,cost:p.cost,ship:p.ship}));
+  renderProdSheet();renderProdSel();alert(arr.length+'개 상품을 추가했어요.');
+}catch(e){alert('가져오기 실패: '+e.message);}};rd.readAsText(file);}
+function copyText(txt,btn){
+  const done=()=>{if(btn){const o=btn.dataset.o||btn.textContent;btn.dataset.o=o;btn.textContent='복사됨!';btn.classList.add('done');setTimeout(()=>{btn.textContent=o;btn.classList.remove('done');},1200);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));}
+  else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,cb){try{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);}catch(e){}cb&&cb();}
+
+function renderAll(){document.body.classList.toggle('marketer',marketerMode);const b=document.getElementById('mBanner');if(b)b.style.display=marketerMode?'block':'none';const tg=document.getElementById('mToggle');if(tg){tg.classList.toggle('on',marketerMode);tg.textContent=marketerMode?'👁 마케터 공유 ON':'👁 마케터 공유';}renderProdSel();renderGrid();updateTotals();renderProdSheet();renderUtmSheet();renderSummarySheet();renderChanFilter();}
+
+/* ===== events ===== */
+document.addEventListener('focusin',e=>{const t=e.target;if(t.tagName==='INPUT'&&(t.type==='number'||t.type==='text')){setTimeout(()=>{try{t.select();}catch(_){}} ,0);}});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='utmBase'){utmBase=t.value;updateUtmUrls();return;}
+  if(t.id==='utmCampaign'){utmCampaign=t.value;updateUtmUrls();return;}
+  if(t.id==='periodDays'){periodDays=parseFloat(t.value)||0;updateTotals();return;}
+  if(t.id==='goalRev'){goalRevenue=parseFloat(t.value)||0;updateTotals();return;}
+  if(t.dataset.utm!==undefined&&t.dataset.uch!==undefined){const ch=state.find(c=>c.id==t.dataset.uch);if(ch){ch.utm[t.dataset.utm]=t.value;ch.links.forEach(lk=>updateUrlOne(lk,ch));}return;}
+  if(t.dataset.lk!==undefined&&t.dataset.lid!==undefined){const f=findLink(t.dataset.lid);if(f){f.lk[t.dataset.lk]=t.value;if(t.dataset.lk==='content')updateUrlOne(f.lk,f.ch);}return;}
+  if(t.dataset.lkn!==undefined&&t.dataset.lid!==undefined){const f=findLink(t.dataset.lid);if(f){f.lk[t.dataset.lkn]=parseFloat(t.value)||0;refreshUtmCalc();}return;}
+  if(t.dataset.key==='measure'&&t.dataset.row!==undefined){const ch=state.find(c=>c.id==t.dataset.row);if(ch)ch.measure=t.value;return;}
+  if(t.dataset.key!==undefined&&t.dataset.row!==undefined){
+    const ch=state.find(c=>c.id==t.dataset.row);if(!ch)return;const val=parseFloat(t.value)||0;
+    if(t.dataset.side==='ad')ch.ad[t.dataset.key]=val;else ch[t.dataset.key]=val;
+    updateRow(ch);return;
+  }
+  if(t.dataset.pf!==undefined){
+    const p=products.find(x=>x.id===t.dataset.pid);if(!p)return;
+    p[t.dataset.pf]=(t.dataset.pf==='name')?t.value:(parseFloat(t.value)||0);
+    if(p.id===activeProductId){reapplyBase();renderGrid();updateTotals();}
+    renderProdSel();
+    return;
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.name!==undefined&&t.dataset.row!==undefined){const ch=state.find(c=>c.id==t.dataset.row);if(ch){ch.name=t.value.trim()||ch.name;}return;}
+  if(t.id==='prodSel'){activeProductId=t.value;reapplyBase();renderAll();return;}
+  if(t.id==='scenario'){scenarioMult=parseFloat(t.value)||1;renderGrid();updateTotals();renderUtmSheet();renderSummarySheet();return;}
+  if(t.id==='fileLoad'){if(t.files&&t.files[0])importJSON(t.files[0]);return;}
+  if(t.id==='pFile'){if(t.files&&t.files[0])importProducts(t.files[0]);return;}
+  if(t.dataset.puse!==undefined){activeProductId=t.dataset.puse;reapplyBase();renderAll();return;}
+  if(t.dataset.togglerow!==undefined){const ch=state.find(c=>c.id==t.dataset.togglerow);if(ch){ch.on=t.checked;renderGrid();updateTotals();}return;}
+  if(t.dataset.coderow!==undefined){const ch=state.find(c=>c.id==t.dataset.coderow);if(ch){ch.code=t.value;applyCode(ch);renderGrid();updateTotals();}return;}
+  if(t.dataset.stagerow!==undefined){const ch=state.find(c=>c.id==t.dataset.stagerow);if(ch){ch.stage=t.value;renderGrid();updateTotals();renderChanFilter();}return;}
+  if(t.dataset.modelrow!==undefined){const ch=state.find(c=>c.id==t.dataset.modelrow);if(ch){ch.model=t.value;ch.ad={...AD_DEFAULTS[t.value]};applyCode(ch);renderGrid();updateTotals();renderUtmSheet();renderChanFilter();}return;}
+});
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.dataset.tab){
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));
+    document.getElementById('sheet-ch').classList.toggle('hidden',t.dataset.tab!=='ch');
+    document.getElementById('sheet-summary').classList.toggle('hidden',t.dataset.tab!=='summary');
+    document.getElementById('sheet-prod').classList.toggle('hidden',t.dataset.tab!=='prod');
+    document.getElementById('sheet-utm').classList.toggle('hidden',t.dataset.tab!=='utm');
+    document.getElementById('sheet-help').classList.toggle('hidden',t.dataset.tab!=='help');
+    return;
+  }
+  if(t.dataset.chdel!==undefined){if(state.length<=1){alert('최소 1개 채널은 있어야 해요.');return;}if(!confirm('이 채널을 삭제할까요?'))return;state=state.filter(c=>c.id!=t.dataset.chdel);if(chanFilter==t.dataset.chdel)chanFilter='all';renderGrid();updateTotals();renderUtmSheet();renderSummarySheet();renderChanFilter();return;}
+  if(t.dataset.cfilter!==undefined){chanFilter=t.dataset.cfilter;renderChanFilter();renderGrid();updateTotals();renderUtmSheet();return;}
+  if(t.id==='mToggle'){marketerMode=!marketerMode;
+    if(marketerMode){const at=document.querySelector('.tab.active');if(at&&at.classList.contains('hide-cost')){document.querySelector('.tab[data-tab="ch"]').click();}}
+    renderAll();return;}
+  if(t.id==='btnSave'){exportJSON();return;}
+  if(t.id==='btnCsv'){exportCSV();return;}
+  if(t.id==='btnLoad'){document.getElementById('fileLoad').click();return;}
+  if(t.dataset.copylk!==undefined){const f=findLink(t.dataset.copylk);if(f)copyText(buildUtm(f.ch,f.lk),t);return;}
+  if(t.dataset.addlink!==undefined){const ch=state.find(c=>c.id==t.dataset.addlink);if(ch){const nl=mklink('','');ch.links.push(nl);renderUtmSheet();const el=document.querySelector(`[data-lk="label"][data-lid="${nl.id}"]`);if(el){el.scrollIntoView({block:'center'});el.focus();}}return;}
+  if(t.dataset.dellink!==undefined){const f=findLink(t.dataset.dellink);if(f){f.ch.links=f.ch.links.filter(x=>x.id!==t.dataset.dellink);renderUtmSheet();}return;}
+  if(t.id==='utmCopyAll'){const lines=[];state.forEach(ch=>ch.links.forEach(lk=>lines.push(ch.name+' | '+lk.label+'\t'+buildUtm(ch,lk))));copyText(lines.join('\n'),t);return;}
+  if(t.dataset.add){
+    const m=t.dataset.add;const ba=AD_DEFAULTS;
+    const mz={cpc:'전환추적 + UTM',cpm:'쿠폰코드 + UTM링크',fixed:'쿠폰코드',cps:'성과형 대시보드',direct:'직접 입력(UTM/쿠폰)'};
+    const um={cpc:{source:'',medium:'cpc'},cpm:{source:'',medium:'cpm'},fixed:{source:'',medium:'influencer'},cps:{source:'',medium:'affiliate'},direct:{source:'',medium:'direct'}};
+    const stg={cpc:'신규',cpm:'신규',fixed:'신규',cps:'신규',direct:'전환'};
+    const ch={id:nextId++,on:true,ic:'➕',name:'새 '+MODEL_TAG[m]+' 채널',model:m,code:(m==='cps'?'P7':'P8'),removable:true,stage:stg[m],ctype:(m==='cps'?'직접':(m==='cpc'?'수확':'인지')),ad:{...ba[m]},measure:mz[m],utm:{...um[m]},links:[mklink('기본','')]};applyCode(ch);state.push(ch);renderGrid();updateTotals();renderUtmSheet();renderSummarySheet();renderChanFilter();return;
+  }
+  if(t.id==='resetAll'){products=productDefaults();activeProductId=products[0].id;state=defaults();renderAll();return;}
+  if(t.dataset.pdel!==undefined&&!t.disabled){if(products.length>1){const wasActive=t.dataset.pdel===activeProductId;products=products.filter(p=>p.id!==t.dataset.pdel);if(wasActive)activeProductId=products[0].id;reapplyBase();renderAll();}return;}
+  if(t.id==='pAdd'){const cur=P();products.push({id:'pp'+(pSeq++),name:'새 상품',list:cur.list,cost:cur.cost,ship:cur.ship});renderProdSheet();renderProdSel();return;}
+  if(t.id==='pImport'){document.getElementById('pFile').click();return;}
+});
+
+renderAll();
+</script>
+</body>
+</html>
